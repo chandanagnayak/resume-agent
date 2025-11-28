@@ -1,11 +1,17 @@
 import streamlit as st
+import os
 from google import genai
 import PyPDF2
 
 # ----------------------------
-# Initialize GenAI client
+# Load API key securely from environment variable
 # ----------------------------
-client = genai.Client(api_key="AIzaSyBOMGjftG3g1LSPXfTp1Jwbq8iwhD_u0Ss")  # Replace with your API key
+api_key = os.getenv("GENAI_API_KEY")
+if not api_key:
+    st.error("Please set the GENAI_API_KEY environment variable!")
+    st.stop()
+
+client = genai.Client(api_key=api_key)
 selected_model = "models/gemini-2.5-flash"
 st.info(f"Using model: {selected_model}")
 
@@ -16,7 +22,9 @@ def extract_text_from_pdf(pdf_file):
     pdf_reader = PyPDF2.PdfReader(pdf_file)
     text = ""
     for page in pdf_reader.pages:
-        text += page.extract_text() + "\n"
+        page_text = page.extract_text()
+        if page_text:
+            text += page_text + "\n"
     return text.strip()
 
 # ----------------------------
